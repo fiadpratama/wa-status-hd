@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildAudioArgs,
   buildFfmpegArgs,
   buildPass1Args,
   buildVideoFilterChain,
@@ -51,10 +52,34 @@ describe("presets, pure-YUV filters, and bitrate budgeting", () => {
       width: 1280,
       height: 720,
     });
+    expect(computeTargetDimensions(1920, 906, 1080)).toEqual({
+      width: 1920,
+      height: 906,
+    });
+    expect(computeTargetDimensions(2560, 1080, 1080)).toEqual({
+      width: 1920,
+      height: 810,
+    });
+    expect(computeTargetDimensions(1080, 2400, 1080)).toEqual({
+      width: 864,
+      height: 1920,
+    });
+    expect(computeTargetDimensions(1440, 1440, 1080)).toEqual({
+      width: 1080,
+      height: 1080,
+    });
+    expect(computeTargetDimensions(720, 1280, 1080)).toEqual({
+      width: 720,
+      height: 1280,
+    });
+    expect(computeTargetDimensions(1920, 905, 1080)).toEqual({
+      width: 1920,
+      height: 904,
+    });
 
     const hdFrom1080 = buildVideoFilterChain("hd", 1920, 1080, "auto");
     expect(hdFrom1080).toBe(
-      "scale=1280:720:flags=spline+accurate_rnd+full_chroma_int,format=yuv420p"
+      "scale=1280:720:flags=spline+accurate_rnd+full_chroma_int,setsar=1,format=yuv420p"
     );
 
     const hdFrom720 = buildVideoFilterChain("hd", 1280, 720, "auto");
@@ -62,8 +87,12 @@ describe("presets, pure-YUV filters, and bitrate budgeting", () => {
 
     const fhdFrom4k = buildVideoFilterChain("fhd", 3840, 2160, "auto");
     expect(fhdFrom4k).toContain(
-      "scale=1920:1080:flags=spline+accurate_rnd+full_chroma_int"
+      "scale=1920:1080:flags=spline+accurate_rnd+full_chroma_int,setsar=1"
     );
+
+    const fhdFromUltrawide = buildVideoFilterChain("fhd", 1920, 906, "auto");
+    expect(fhdFromUltrawide.startsWith("format=yuv420p,")).toBe(true);
+    expect(fhdFromUltrawide).not.toContain("scale=");
 
     const fhdFrom1080 = buildVideoFilterChain("fhd", 1920, 1080, "auto");
     expect(fhdFrom1080.startsWith("format=yuv420p,")).toBe(true);
@@ -117,7 +146,8 @@ describe("presets, pure-YUV filters, and bitrate budgeting", () => {
     });
     expect(fhdArgs).toContain("0:a:0?");
     expect(fhdArgs).not.toContain("0:a?");
-    expect(fhdArgs).not.toContain("-fpsmax");
+    expect(fhdArgs).toContain("-fpsmax");
+    expect(fhdArgs[fhdArgs.indexOf("-fpsmax") + 1]).toBe("60");
     expect(fhdArgs).toContain("-bf");
     expect(fhdArgs).toContain("3");
     expect(fhdArgs).toContain("4.2");
@@ -210,5 +240,42 @@ describe("presets, pure-YUV filters, and bitrate budgeting", () => {
       advanced: { ...defaults, audioBitrateKbps: 192 },
     });
     expect(customAudioArgs[customAudioArgs.indexOf("-b:a") + 1]).toBe("192k");
+
+    const normAudioArgs = buildAudioArgs({
+      inputName: "/input/input.mp4",
+      outputName: "audio_1.m4a",
+      segment: smallBudget[0],
+      audioBitrateKbps: 128,
+      mode: "channelmap-stereo",
+    });
+    expect(normAudioArgs).toContain("channelmap=channel_layout=stereo");
+    expect(normAudioArgs).toContain("-vn");
+    expect(normAudioArgs).toContain("0:a:0");
+
+    const muxedAudioArgs = buildFfmpegArgs({
+      inputName: "/input/input.mp4",
+      audioInputName: "audio_1.m4a",
+      outputName: "part_1.mp4",
+      presetId: "fhd-plus",
+      width: 1920,
+      height: 906,
+      segment: smallBudget[0],
+      passLogFile: "passlog_1",
+    });
+    expect(muxedAudioArgs).toContain("1:a:0");
+    expect(muxedAudioArgs[muxedAudioArgs.indexOf("-c:a") + 1]).toBe("copy");
+    expect(muxedAudioArgs).toContain("-shortest");
+
+    const silentArgs = buildFfmpegArgs({
+      inputName: "/input/input.mp4",
+      disableAudio: true,
+      outputName: "part_1.mp4",
+      presetId: "hd",
+      width: 1280,
+      height: 720,
+      segment: smallBudget[0],
+    });
+    expect(silentArgs).toContain("-an");
+    expect(silentArgs).not.toContain("0:a:0?");
   });
 });

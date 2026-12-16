@@ -213,6 +213,11 @@ export function VideoProcessor({
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
         setErrorMessage(t.errorCancelled);
+      } else if (
+        error instanceof Error &&
+        error.message.startsWith("UNSUPPORTED_VIDEO_CODEC")
+      ) {
+        setErrorMessage(t.errorUnsupportedCodec);
       } else {
         console.error("Video optimization failed:", error);
         setErrorMessage(t.errorEncodeFailed);

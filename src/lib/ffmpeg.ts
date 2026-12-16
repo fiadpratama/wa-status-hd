@@ -1,13 +1,16 @@
-import { FFmpeg } from "@ffmpeg/ffmpeg";
+import { FFmpeg, type FFFSType } from "@ffmpeg/ffmpeg";
 import { fetchFile } from "@ffmpeg/util";
 import {
+  buildAudioArgs,
   buildFfmpegArgs,
   buildPass1Args,
   getPresetDefaults,
   planSegments,
   type AdvancedSettings,
+  type AudioNormalizeMode,
   type OrientationMode,
   type PresetId,
+  type SegmentPlan,
   type SplitDuration,
   type VideoMetadata,
 } from "./presets";
@@ -368,6 +371,164 @@ async function cleanupFiles(ffmpeg: FFmpeg, paths: string[]): Promise<void> {
   ]);
 }
 
+const INPUT_MOUNT_DIR = "/input";
+const MP4_COPY_AUDIO_EXTS = new Set(["mp4", "m4v", "mov"]);
+
+function hasUnsupportedCodecLog(logTail: string[]): boolean {
+  const joined = logTail.join(" ").toLowerCase();
+  return (
+    joined.includes("unknown decoder") ||
+    joined.includes("decoder (codec av1)") ||
+    joined.includes("unsupported codec") ||
+    joined.includes("could not find codec")
+  );
+}
+
+function hasNoAudioStreamLog(logTail: string[]): boolean {
+  const joined = logTail.join(" ").toLowerCase();
+  return (
+    joined.includes("matches no streams") ||
+    joined.includes("does not contain any stream")
+  );
+}
+
+function shouldRetrySingleThread(error: unknown): boolean {
+  if (error instanceof DOMException && error.name === "AbortError") {
+    return false;
+  }
+  if (error instanceof Error && error.message.startsWith("UNSUPPORTED_VIDEO_CODEC")) {
+    return false;
+  }
+  if (error instanceof Error && error.message.startsWith("FFMPEG_DETERMINISTIC:")) {
+    return false;
+  }
+  return true;
+}
+
+async function mountOrWriteInput(
+  ffmpeg: FFmpeg,
+  file: File,
+  inputName: string,
+  signal?: AbortSignal
+): Promise<{ inputPath: string; mounted: boolean }> {
+  try {
+    await ffmpeg.createDir(INPUT_MOUNT_DIR);
+  } catch {
+  }
+
+  try {
+    const ok = await ffmpeg.mount(
+      "WORKERFS" as FFFSType,
+      { blobs: [{ name: inputName, data: file }] },
+      INPUT_MOUNT_DIR
+    );
+    if (ok) {
+      return {
+        inputPath: `${INPUT_MOUNT_DIR}/${inputName}`,
+        mounted: true,
+      };
+    }
+  } catch {
+  }
+
+  await ffmpeg.writeFile(inputName, await fetchFile(file), { signal });
+  return { inputPath: inputName, mounted: false };
+}
+
+async function cleanupInput(
+  ffmpeg: FFmpeg,
+  inputPath: string,
+  mounted: boolean
+): Promise<void> {
+  if (!mounted) {
+    await cleanupFiles(ffmpeg, [inputPath]);
+    return;
+  }
+
+  const work = (async () => {
+    try {
+      await ffmpeg.unmount(INPUT_MOUNT_DIR);
+    } catch {
+    }
+    try {
+      await ffmpeg.deleteDir(INPUT_MOUNT_DIR);
+    } catch {
+    }
+  })();
+
+  await Promise.race([
+    work,
+    new Promise<void>((resolve) => {
+      window.setTimeout(resolve, 1500);
+    }),
+  ]);
+}
+
+async function prepareSegmentAudio(options: {
+  ffmpeg: FFmpeg;
+  inputPath: string;
+  inputExt: string;
+  outputName: string;
+  segment: SegmentPlan;
+  audioBitrateKbps: AdvancedSettings["audioBitrateKbps"];
+  signal?: AbortSignal;
+}): Promise<{ audioPath?: string; workerHealthy: boolean }> {
+  const modes: AudioNormalizeMode[] = ["standard", "channelmap-stereo", "mono-safe"];
+  if (MP4_COPY_AUDIO_EXTS.has(options.inputExt)) {
+    modes.push("copy");
+  }
+
+  for (const mode of modes) {
+    if (options.signal?.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
+
+    const audioLogTail: string[] = [];
+    const onAudioLog = ({ message }: { message: string }) => {
+      if (message) {
+        audioLogTail.push(message);
+        if (audioLogTail.length > 20) {
+          audioLogTail.shift();
+        }
+      }
+    };
+
+    options.ffmpeg.on("log", onAudioLog);
+    let exitCode = -1;
+    try {
+      const audioArgs = buildAudioArgs({
+        inputName: options.inputPath,
+        outputName: options.outputName,
+        segment: options.segment,
+        audioBitrateKbps: options.audioBitrateKbps,
+        mode,
+      });
+      exitCode = await options.ffmpeg.exec(audioArgs, undefined, {
+        signal: options.signal,
+      });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        throw error;
+      }
+      return { workerHealthy: false };
+    } finally {
+      options.ffmpeg.off("log", onAudioLog);
+    }
+
+    if (exitCode === 0) {
+      return { audioPath: options.outputName, workerHealthy: true };
+    }
+
+    await cleanupFiles(options.ffmpeg, [options.outputName]);
+
+    if (hasNoAudioStreamLog(audioLogTail)) {
+      return { workerHealthy: true };
+    }
+  }
+
+  return { workerHealthy: true };
+}
+
 async function runEncodePipeline(options: {
   file: File;
   metadata: VideoMetadata;
@@ -432,10 +593,12 @@ async function runEncodePipeline(options: {
   const inputExt = getExtension(options.file.name);
   const inputName = `input.${inputExt}`;
   const stem = getBaseStem(options.file.name);
-
-  await ffmpeg.writeFile(inputName, await fetchFile(options.file), {
-    signal: options.signal,
-  });
+  const { inputPath, mounted } = await mountOrWriteInput(
+    ffmpeg,
+    options.file,
+    inputName,
+    options.signal
+  );
 
   const results: EncodedSegment[] = [];
   let workerHealthy = true;
@@ -448,13 +611,28 @@ async function runEncodePipeline(options: {
 
       const plan = segmentsPlan[i];
       const outputName = `part_${i + 1}.mp4`;
+      const audioName = `audio_${i + 1}.m4a`;
       const passLogFile = `passlog_${i + 1}`;
       const logTail: string[] = [];
+
+      const audioPrep = await prepareSegmentAudio({
+        ffmpeg,
+        inputPath,
+        inputExt,
+        outputName: audioName,
+        segment: plan,
+        audioBitrateKbps: settings.audioBitrateKbps,
+        signal: options.signal,
+      });
+      if (!audioPrep.workerHealthy) {
+        workerHealthy = false;
+        throw new Error("FFMPEG_WORKER_CRASH");
+      }
 
       const handleLog = ({ message }: { message: string }) => {
         if (message) {
           logTail.push(message);
-          if (logTail.length > 20) {
+          if (logTail.length > 25) {
             logTail.shift();
           }
         }
@@ -495,7 +673,7 @@ async function runEncodePipeline(options: {
           ffmpeg.on("progress", handlePass1Progress);
           try {
             const pass1Args = buildPass1Args({
-              inputName,
+              inputName: inputPath,
               passLogFile,
               presetId: options.presetId,
               width: options.metadata.width,
@@ -512,9 +690,17 @@ async function runEncodePipeline(options: {
 
             if (pass1Exit === 0) {
               activePassLog = passLogFile;
+            } else if (hasUnsupportedCodecLog(logTail)) {
+              throw new Error(
+                `UNSUPPORTED_VIDEO_CODEC: ${logTail.slice(-5).join(" | ")}`
+              );
             }
           } catch (error) {
-            if (error instanceof DOMException && error.name === "AbortError") {
+            if (
+              (error instanceof DOMException && error.name === "AbortError") ||
+              (error instanceof Error &&
+                error.message.startsWith("UNSUPPORTED_VIDEO_CODEC"))
+            ) {
               throw error;
             }
             workerHealthy = false;
@@ -562,7 +748,7 @@ async function runEncodePipeline(options: {
 
         try {
           const primaryArgs = buildFfmpegArgs({
-            inputName,
+            inputName: inputPath,
             outputName,
             presetId: options.presetId,
             width: options.metadata.width,
@@ -571,6 +757,9 @@ async function runEncodePipeline(options: {
             orientation: options.orientation,
             advanced: settings,
             encoderThreads,
+            ...(audioPrep.audioPath
+              ? { audioInputName: audioPrep.audioPath }
+              : { disableAudio: true }),
             ...(activePassLog ? { passLogFile: activePassLog } : {}),
           });
 
@@ -588,8 +777,34 @@ async function runEncodePipeline(options: {
           }
 
           if (exitCode !== 0 && activePassLog) {
+            ffmpeg.off("progress", handlePass2Progress);
+            const handleFallbackProgress = ({ progress }: { progress: number }) => {
+              const clamped = Math.max(0, Math.min(1, progress));
+              options.onProgress?.({
+                phase: "encoding",
+                engineMode: mode,
+                passNumber: 1,
+                totalPasses: 1,
+                segmentIndex: i + 1,
+                segmentTotal: segmentsPlan.length,
+                segmentProgress: clamped,
+                overallProgress: (i + clamped) / segmentsPlan.length,
+              });
+            };
+            options.onProgress?.({
+              phase: "encoding",
+              engineMode: mode,
+              passNumber: 1,
+              totalPasses: 1,
+              segmentIndex: i + 1,
+              segmentTotal: segmentsPlan.length,
+              segmentProgress: 0,
+              overallProgress: i / segmentsPlan.length,
+            });
+            ffmpeg.on("progress", handleFallbackProgress);
+
             const fallbackArgs = buildFfmpegArgs({
-              inputName,
+              inputName: inputPath,
               outputName,
               presetId: options.presetId,
               width: options.metadata.width,
@@ -598,6 +813,9 @@ async function runEncodePipeline(options: {
               orientation: options.orientation,
               advanced: { ...settings, passes: 1 },
               encoderThreads,
+              ...(audioPrep.audioPath
+                ? { audioInputName: audioPrep.audioPath }
+                : { disableAudio: true }),
             });
             try {
               exitCode = await ffmpeg.exec(fallbackArgs, undefined, {
@@ -609,12 +827,19 @@ async function runEncodePipeline(options: {
               }
               workerHealthy = false;
               throw error;
+            } finally {
+              ffmpeg.off("progress", handleFallbackProgress);
             }
           }
 
           if (exitCode !== 0) {
+            if (hasUnsupportedCodecLog(logTail)) {
+              throw new Error(
+                `UNSUPPORTED_VIDEO_CODEC: ${logTail.slice(-5).join(" | ")}`
+              );
+            }
             throw new Error(
-              `FFMPEG_EXIT_${exitCode}: ${logTail.slice(-5).join(" | ")}`
+              `FFMPEG_DETERMINISTIC: exit=${exitCode} ${logTail.slice(-5).join(" | ")}`
             );
           }
 
@@ -652,6 +877,7 @@ async function runEncodePipeline(options: {
         if (workerHealthy && !options.signal?.aborted) {
           await cleanupFiles(ffmpeg, [
             outputName,
+            audioName,
             `${passLogFile}-0.log`,
             `${passLogFile}-0.log.mbtree`,
           ]);
@@ -668,7 +894,7 @@ async function runEncodePipeline(options: {
     throw error;
   } finally {
     if (workerHealthy && !options.signal?.aborted) {
-      await cleanupFiles(ffmpeg, [inputName]);
+      await cleanupInput(ffmpeg, inputPath, mounted);
     }
   }
 
@@ -700,7 +926,7 @@ export async function encodeVideoForWhatsApp(options: {
       forceSingleThread: false,
     });
   } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") {
+    if (!shouldRetrySingleThread(error)) {
       throw error;
     }
     if (startedInMultiThread) {

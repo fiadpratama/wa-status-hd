@@ -91,6 +91,7 @@ export interface Dictionary {
   whatsappUnavailableNote: string;
   errorInvalidVideo: string;
   errorFileTooLarge: string;
+  errorUnsupportedCodec: string;
   errorEncodeFailed: string;
   errorCancelled: string;
   errorUploadFailed: string;
@@ -233,6 +234,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       "Unable to read this video file. Use a standard MP4, MOV, or WebM file.",
     errorFileTooLarge:
       "File is too large for browser encoding. Maximum supported size is 500 MB.",
+    errorUnsupportedCodec:
+      "This video codec is not supported by the browser encoder (for example, AV1). Convert it to standard H.264 or HEVC MP4 first.",
     errorEncodeFailed:
       "Encoding failed. Try a shorter clip or a different preset.",
     errorCancelled: "Encoding cancelled.",
@@ -375,6 +378,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       "File video tidak dapat dibaca. Gunakan file MP4, MOV, atau WebM standar.",
     errorFileTooLarge:
       "Ukuran file terlalu besar untuk browser. Batas maksimum adalah 500 MB.",
+    errorUnsupportedCodec:
+      "Codec video ini belum didukung oleh encoder browser (misalnya AV1). Konversi dulu ke MP4 H.264 atau HEVC standar.",
     errorEncodeFailed:
       "Encoding gagal. Coba klip lebih pendek atau pilih preset lain.",
     errorCancelled: "Encoding dibatalkan.",
