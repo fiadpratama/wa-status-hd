@@ -1,0 +1,330 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --surface-canvas: #faf9f5;
+  --surface-panel: #f5f4ed;
+  --surface-recessed: #f0eee6;
+  --surface-card: #ffffff;
+  --border-hairline: #e8e6dc;
+  --border-strong: #c9c5b8;
+  --ink-primary: #141413;
+  --ink-secondary: #5e5d59;
+  --ink-muted: #87867f;
+  --accent: #c6613f;
+  --accent-soft-tone: #d97757;
+  --accent-hover: #b25333;
+  --accent-ink: #ffffff;
+  --accent-wash: #faebe4;
+  --accent-border: #e5a389;
+  --disabled-bg: #e8e6dc;
+  --disabled-ink: #87867f;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --progress-track: #e6e3d8;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface-canvas: #141413;
+    --surface-panel: #1c1b19;
+    --surface-recessed: #242320;
+    --surface-card: #22211e;
+    --border-hairline: #2e2d29;
+    --border-strong: #57544d;
+    --ink-primary: #f5f4ed;
+    --ink-secondary: #aba89f;
+    --ink-muted: #918e85;
+    --accent: #e08261;
+    --accent-soft-tone: #e89679;
+    --accent-hover: #ea9476;
+    --accent-ink: #1a0d08;
+    --accent-wash: #2b1d17;
+    --accent-border: #8a4b34;
+    --disabled-bg: #292824;
+    --disabled-ink: #727068;
+    --danger: #f87171;
+    --danger-soft: #2a1414;
+    --progress-track: #2c2a26;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  accent-color: var(--accent);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  text-align: start;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+:where(button, a) {
+  transition: background-color 180ms var(--ease-editorial), border-color 180ms var(--ease-editorial), color 180ms var(--ease-editorial), transform 140ms var(--ease-editorial);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(button:not(:disabled)):active {
+    transform: scale(0.98);
+  }
+
+  .reveal-up {
+    animation: fade-slide-up 440ms var(--ease-editorial) both;
+  }
+
+  .reveal-delay-1 {
+    animation-delay: 50ms;
+  }
+
+  .reveal-delay-2 {
+    animation-delay: 100ms;
+  }
+
+  .reveal-soft {
+    animation: fade-soft 280ms var(--ease-editorial) both;
+  }
+
+  .segment-indicator {
+    transition: transform 280ms var(--ease-editorial);
+  }
+}
+
+@keyframes fade-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-soft {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.workbench-panel {
+  corner-shape: squircle;
+}
+
+.segment-track {
+  position: relative;
+  display: grid;
+}
+
+.segment-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 0.5rem;
+  background-color: var(--ink-primary);
+  pointer-events: none;
+}
+
+.segment-pill-indicator {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  border-radius: 9999px;
+  background-color: var(--ink-primary);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segment-pill-indicator {
+    transition: transform 240ms var(--ease-editorial);
+  }
+}
+
+.segment-option {
+  position: relative;
+  z-index: 1;
+  transition: color 200ms var(--ease-editorial);
+}
+
+.segment-option:has(input:checked) {
+  color: var(--surface-canvas);
+}
+
+.segment-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cta-primary {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.cta-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.cta-primary:disabled {
+  background-color: var(--disabled-bg);
+  color: var(--disabled-ink);
+}
+
+input[type="range"].hd-range {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+@supports not (accent-color: #c6613f) {
+  input[type="range"].hd-range {
+    appearance: none;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--progress-track);
+  }
+
+  input[type="range"].hd-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: var(--accent);
+    cursor: pointer;
+  }
+
+  input[type="range"].hd-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--accent);
+    cursor: pointer;
+  }
+}
+
+progress.hd-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  display: block;
+  width: 100%;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--progress-track);
+  container-type: inline-size;
+  --progress-bar-indeterminate-size: 32%;
+  --progress-bar-indeterminate-duration: 1.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.hd-progress {
+    --progress-bar-indeterminate-duration: 10s;
+  }
+}
+
+progress.hd-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.hd-progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 9999px;
+  transition: inline-size 260ms var(--ease-editorial);
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+progress.hd-progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 9999px;
+  transition: inline-size 260ms var(--ease-editorial);
+  animation: var(--progress-bar-animation, revert-rule);
+}
+
+progress.hd-progress:indeterminate {
+  --progress-bar-animation: hd-progress-indeterminate
+    var(--progress-bar-indeterminate-duration) infinite linear;
+}
+
+progress.hd-progress:dir(rtl):indeterminate {
+  --progress-bar-animation: hd-progress-indeterminate
+    var(--progress-bar-indeterminate-duration) infinite linear reverse;
+}
+
+@keyframes hd-progress-indeterminate {
+  from,
+  to {
+    inline-size: var(--progress-bar-indeterminate-size);
+    margin-right: auto;
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+
+@media (forced-colors: active) {
+  .workbench-panel,
+  .segment-option,
+  .drop-surface {
+    border: 1px solid CanvasText;
+  }
+
+  .segment-indicator,
+  .segment-pill-indicator {
+    background-color: Highlight;
+  }
+
+  .segment-option:has(input:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid CanvasText;
+  }
+
+  progress.hd-progress {
+    border: 1px solid CanvasText;
+  }
+}
