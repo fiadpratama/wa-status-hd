@@ -241,6 +241,12 @@ function resolveTargetBytes(targetSizeMb: TargetSizeMb, twoPass: boolean): numbe
   return twoPass ? SAFE_TWO_PASS_BYTES : SAFE_TARGET_BYTES;
 }
 
+export type AudioNormalizeMode =
+  | "standard"
+  | "channelmap-stereo"
+  | "mono-safe"
+  | "copy";
+
 export function computeTargetDimensions(
   width: number,
   height: number,
@@ -248,20 +254,19 @@ export function computeTargetDimensions(
 ): { width: number; height: number } {
   const safeWidth = Math.max(2, Math.round(width));
   const safeHeight = Math.max(2, Math.round(height));
-  const shortEdge = Math.min(safeWidth, safeHeight);
-  const desiredShortEdge =
-    shortEdge > maxShortEdge
-      ? maxShortEdge
-      : Math.min(maxShortEdge, Math.round(shortEdge * 2));
+  const maxLongEdge = maxShortEdge === 720 ? 1280 : 1920;
+  const isLandscape = safeWidth >= safeHeight;
+  const maxWidth = isLandscape ? maxLongEdge : maxShortEdge;
+  const maxHeight = isLandscape ? maxShortEdge : maxLongEdge;
+  const scaleRatio = Math.min(1, maxWidth / safeWidth, maxHeight / safeHeight);
 
-  if (desiredShortEdge === shortEdge) {
+  if (scaleRatio >= 1) {
     return {
       width: roundEven(safeWidth),
       height: roundEven(safeHeight),
     };
   }
 
-  const scaleRatio = desiredShortEdge / shortEdge;
   return {
     width: roundEven(safeWidth * scaleRatio),
     height: roundEven(safeHeight * scaleRatio),
@@ -297,6 +302,7 @@ function buildGeometryFilters(
     return [
       `scale=${shortEdge}:${longEdge}:force_original_aspect_ratio=increase:flags=${flags}`,
       `crop=${shortEdge}:${longEdge}`,
+      "setsar=1",
     ];
   }
 
@@ -308,6 +314,7 @@ function buildGeometryFilters(
     return [
       `scale=${longEdge}:${shortEdge}:force_original_aspect_ratio=increase:flags=${flags}`,
       `crop=${longEdge}:${shortEdge}`,
+      "setsar=1",
     ];
   }
 
@@ -317,7 +324,7 @@ function buildGeometryFilters(
   }
 
   const flags = pickScaleFlags(width, height, target.width, target.height);
-  return [`scale=${target.width}:${target.height}:flags=${flags}`];
+  return [`scale=${target.width}:${target.height}:flags=${flags}`, "setsar=1"];
 }
 
 export function buildScaleFilterChain(
@@ -522,7 +529,77 @@ function appendFrameRateArgs(args: string[], frameRate: FrameRateMode): void {
     args.push("-fpsmax", "30");
   } else if (frameRate === "50") {
     args.push("-fpsmax", "50");
+  } else {
+    args.push("-fpsmax", "60");
   }
+}
+
+export function buildAudioArgs(options: {
+  inputName: string;
+  outputName: string;
+  segment: SegmentPlan;
+  audioBitrateKbps: AudioBitrateKbps;
+  mode: AudioNormalizeMode;
+}): string[] {
+  const args: string[] = [];
+
+  if (options.segment.startSec > 0) {
+    args.push("-ss", String(options.segment.startSec));
+  }
+
+  args.push(
+    "-i",
+    options.inputName,
+    "-t",
+    String(options.segment.durationSec),
+    "-map",
+    "0:a:0",
+    "-vn"
+  );
+
+  if (options.mode === "copy") {
+    args.push("-c:a", "copy");
+  } else if (options.mode === "channelmap-stereo") {
+    args.push(
+      "-af",
+      "channelmap=channel_layout=stereo",
+      "-c:a",
+      "aac",
+      "-b:a",
+      `${options.audioBitrateKbps}k`,
+      "-ar",
+      "48000",
+      "-ac",
+      "2"
+    );
+  } else if (options.mode === "mono-safe") {
+    args.push(
+      "-af",
+      "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=mono",
+      "-c:a",
+      "aac",
+      "-b:a",
+      `${options.audioBitrateKbps}k`,
+      "-ar",
+      "48000",
+      "-ac",
+      "1"
+    );
+  } else {
+    args.push(
+      "-c:a",
+      "aac",
+      "-b:a",
+      `${options.audioBitrateKbps}k`,
+      "-ar",
+      "48000",
+      "-ac",
+      "2"
+    );
+  }
+
+  args.push("-y", options.outputName);
+  return args;
 }
 
 export function buildPass1Args(options: {
@@ -616,6 +693,8 @@ export function buildFfmpegArgs(options: {
   advanced?: AdvancedSettings;
   passLogFile?: string;
   encoderThreads?: number;
+  audioInputName?: string;
+  disableAudio?: boolean;
 }): string[] {
   const spec = getPresetSpec(options.presetId);
   const settings = options.advanced ?? getPresetDefaults(options.presetId);
@@ -637,16 +716,19 @@ export function buildFfmpegArgs(options: {
     args.push("-ss", String(options.segment.startSec));
   }
 
-  args.push(
-    "-i",
-    options.inputName,
-    "-t",
-    String(options.segment.durationSec),
-    "-map",
-    "0:v:0",
-    "-map",
-    "0:a:0?"
-  );
+  args.push("-i", options.inputName);
+
+  if (options.audioInputName) {
+    args.push("-i", options.audioInputName);
+  }
+
+  args.push("-t", String(options.segment.durationSec), "-map", "0:v:0");
+
+  if (options.audioInputName) {
+    args.push("-map", "1:a:0");
+  } else if (!options.disableAudio) {
+    args.push("-map", "0:a:0?");
+  }
 
   appendFrameRateArgs(args, settings.frameRate);
 
@@ -703,15 +785,24 @@ export function buildFfmpegArgs(options: {
     );
   }
 
+  if (options.audioInputName) {
+    args.push("-c:a", "copy", "-shortest");
+  } else if (options.disableAudio) {
+    args.push("-an");
+  } else {
+    args.push(
+      "-c:a",
+      "aac",
+      "-b:a",
+      `${settings.audioBitrateKbps}k`,
+      "-ar",
+      "48000",
+      "-ac",
+      "2"
+    );
+  }
+
   args.push(
-    "-c:a",
-    "aac",
-    "-b:a",
-    `${settings.audioBitrateKbps}k`,
-    "-ar",
-    "48000",
-    "-ac",
-    "2",
     "-movflags",
     "+faststart",
     "-max_muxing_queue_size",

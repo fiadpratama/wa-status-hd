@@ -44,6 +44,30 @@ const deleteFile = ({ path }) => {
   return true;
 };
 
+const createDir = ({ path }) => {
+  ffmpeg.FS.mkdir(path);
+  return true;
+};
+
+const deleteDir = ({ path }) => {
+  ffmpeg.FS.rmdir(path);
+  return true;
+};
+
+const mount = ({ fsType, options, mountPoint }) => {
+  const fs = ffmpeg.FS.filesystems && ffmpeg.FS.filesystems[fsType];
+  if (!fs) {
+    return false;
+  }
+  ffmpeg.FS.mount(fs, options, mountPoint);
+  return true;
+};
+
+const unmount = ({ mountPoint }) => {
+  ffmpeg.FS.unmount(mountPoint);
+  return true;
+};
+
 self.onmessage = async ({ data: { id, type, data: payload } }) => {
   const transfer = [];
   let result;
@@ -66,6 +90,18 @@ self.onmessage = async ({ data: { id, type, data: payload } }) => {
         break;
       case "DELETE_FILE":
         result = deleteFile(payload);
+        break;
+      case "CREATE_DIR":
+        result = createDir(payload);
+        break;
+      case "DELETE_DIR":
+        result = deleteDir(payload);
+        break;
+      case "MOUNT":
+        result = mount(payload);
+        break;
+      case "UNMOUNT":
+        result = unmount(payload);
         break;
       default:
         throw new Error(`unknown message type: ${type}`);
