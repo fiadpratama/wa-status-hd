@@ -84,13 +84,13 @@ export function PresetSelector({
     value > 0 ? `+${value}%` : `${value}%`;
 
   return (
-    <section className="workbench-panel space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-panel)] p-4">
+    <section className="workbench-panel space-y-4 rounded-2xl border border-(--border-hairline) bg-(--surface-panel) p-4">
       <fieldset disabled={disabled} className="space-y-2.5">
-        <legend className="text-xs font-medium text-[var(--ink-secondary)]">
+        <legend className="text-xs font-medium text-(--ink-secondary)">
           {t.presetHeading}
         </legend>
 
-        <div className="segment-track grid-cols-3 rounded-xl bg-[var(--surface-recessed)] p-1">
+        <div className="segment-track grid-cols-3 rounded-xl bg-(--surface-recessed) p-1">
           <span
             aria-hidden="true"
             className="segment-indicator"
@@ -105,7 +105,7 @@ export function PresetSelector({
             return (
               <label
                 key={spec.id}
-                className={`segment-option flex cursor-pointer items-center justify-center rounded-lg px-2.5 py-2 text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] ${
+                className={`segment-option flex cursor-pointer items-center justify-center rounded-lg px-2.5 py-2 text-xs font-semibold text-(--ink-secondary) hover:text-(--ink-primary) ${
                   disabled ? "cursor-not-allowed opacity-60" : ""
                 }`}
               >
@@ -125,18 +125,18 @@ export function PresetSelector({
 
         <p
           key={presetId}
-          className="reveal-soft min-h-8 text-xs leading-relaxed text-[var(--ink-secondary)]"
+          className="reveal-soft min-h-8 text-xs leading-relaxed text-(--ink-secondary)"
         >
           {activeCopy.description}
         </p>
       </fieldset>
 
       <fieldset disabled={disabled} className="space-y-2">
-        <legend className="text-xs font-medium text-[var(--ink-secondary)]">
+        <legend className="text-xs font-medium text-(--ink-secondary)">
           {t.orientationHeading}
         </legend>
 
-        <div className="segment-track grid-cols-3 rounded-xl bg-[var(--surface-recessed)] p-1">
+        <div className="segment-track grid-cols-3 rounded-xl bg-(--surface-recessed) p-1">
           <span
             aria-hidden="true"
             className="segment-indicator"
@@ -150,7 +150,7 @@ export function PresetSelector({
             return (
               <label
                 key={mode}
-                className={`segment-option flex cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-1.5 py-2 text-center text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] sm:px-2 sm:text-xs ${
+                className={`segment-option flex cursor-pointer items-center justify-center whitespace-nowrap rounded-lg px-1.5 py-2 text-center text-[11px] font-medium text-(--ink-secondary) hover:text-(--ink-primary) sm:px-2 sm:text-xs ${
                   disabled ? "cursor-not-allowed opacity-60" : ""
                 }`}
               >
@@ -170,11 +170,11 @@ export function PresetSelector({
       </fieldset>
 
       <fieldset disabled={disabled} className="space-y-2">
-        <legend className="text-xs font-medium text-[var(--ink-secondary)]">
+        <legend className="text-xs font-medium text-(--ink-secondary)">
           {t.splitHeading}
         </legend>
 
-        <div className="segment-track grid-cols-2 rounded-xl bg-[var(--surface-recessed)] p-1">
+        <div className="segment-track grid-cols-2 rounded-xl bg-(--surface-recessed) p-1">
           <span
             aria-hidden="true"
             className="segment-indicator"
@@ -189,7 +189,7 @@ export function PresetSelector({
             return (
               <label
                 key={seconds}
-                className={`segment-option flex cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] ${
+                className={`segment-option flex cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-xs font-medium text-(--ink-secondary) hover:text-(--ink-primary) ${
                   disabled ? "cursor-not-allowed opacity-60" : ""
                 }`}
               >
@@ -208,9 +208,9 @@ export function PresetSelector({
         </div>
 
         {show60sHint ? (
-          <p className="reveal-soft flex items-start gap-1.5 pt-1 text-[0.72rem] leading-relaxed text-[var(--ink-secondary)]">
+          <p className="reveal-soft flex items-start gap-1.5 pt-1 text-[0.72rem] leading-relaxed text-(--ink-secondary)">
             <Info
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--accent)"
               aria-hidden="true"
             />
             <span>{t.warning60sBitrate}</span>
@@ -218,25 +218,25 @@ export function PresetSelector({
         ) : null}
       </fieldset>
 
-      <details className="group rounded-xl bg-[var(--surface-recessed)] px-3.5 py-2.5">
-        <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-medium text-[var(--ink-primary)]">
+      <details className="group rounded-xl bg-(--surface-recessed) px-3.5 py-2.5">
+        <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-medium text-(--ink-primary)">
           <span className="flex items-center gap-2">
             <span>{t.advancedHeading}</span>
             {customized ? (
-              <span className="rounded-full bg-[var(--accent-wash)] px-2 py-0.5 text-[0.65rem] font-semibold text-[var(--accent)]">
+              <span className="rounded-full bg-(--accent-wash) px-2 py-0.5 text-[0.65rem] font-semibold text-(--accent)">
                 {t.advancedCustomBadge}
               </span>
             ) : null}
           </span>
           <ChevronDown
-            className="h-4 w-4 text-[var(--ink-secondary)] transition-transform duration-200 group-open:rotate-180"
+            className="h-4 w-4 text-(--ink-secondary) transition-transform duration-200 group-open:rotate-180"
             aria-hidden="true"
           />
         </summary>
 
-        <div className="reveal-soft mt-3 space-y-4 border-t border-[var(--border-hairline)] pt-3">
+        <div className="reveal-soft mt-3 space-y-4 border-t border-(--border-hairline) pt-3">
           <div className="space-y-3">
-            <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+            <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-(--ink-muted)">
               {t.advancedGroupImage}
             </p>
 
@@ -244,11 +244,11 @@ export function PresetSelector({
               <div className="flex items-center justify-between text-xs">
                 <label
                   htmlFor="adv-sharpness"
-                  className="text-[var(--ink-secondary)]"
+                  className="text-(--ink-secondary)"
                 >
                   {t.advancedSharpness}
                 </label>
-                <span className="font-mono-tech text-[0.72rem] font-medium text-[var(--ink-primary)]">
+                <span className="font-mono-tech text-[0.72rem] font-medium text-(--ink-primary)">
                   {advanced.sharpness}%
                 </span>
               </div>
@@ -274,11 +274,11 @@ export function PresetSelector({
               <div className="flex items-center justify-between text-xs">
                 <label
                   htmlFor="adv-saturation"
-                  className="text-[var(--ink-secondary)]"
+                  className="text-(--ink-secondary)"
                 >
                   {t.advancedSaturation}
                 </label>
-                <span className="font-mono-tech text-[0.72rem] font-medium text-[var(--ink-primary)]">
+                <span className="font-mono-tech text-[0.72rem] font-medium text-(--ink-primary)">
                   {formatSignedPercent(advanced.saturation)}
                 </span>
               </div>
@@ -304,11 +304,11 @@ export function PresetSelector({
               <div className="flex items-center justify-between text-xs">
                 <label
                   htmlFor="adv-contrast"
-                  className="text-[var(--ink-secondary)]"
+                  className="text-(--ink-secondary)"
                 >
                   {t.advancedContrast}
                 </label>
-                <span className="font-mono-tech text-[0.72rem] font-medium text-[var(--ink-primary)]">
+                <span className="font-mono-tech text-[0.72rem] font-medium text-(--ink-primary)">
                   {formatSignedPercent(advanced.contrast)}
                 </span>
               </div>
@@ -334,11 +334,11 @@ export function PresetSelector({
               <div className="flex items-center justify-between text-xs">
                 <label
                   htmlFor="adv-brightness"
-                  className="text-[var(--ink-secondary)]"
+                  className="text-(--ink-secondary)"
                 >
                   {t.advancedBrightness}
                 </label>
-                <span className="font-mono-tech text-[0.72rem] font-medium text-[var(--ink-primary)]">
+                <span className="font-mono-tech text-[0.72rem] font-medium text-(--ink-primary)">
                   {formatSignedPercent(advanced.brightness)}
                 </span>
               </div>
@@ -361,10 +361,10 @@ export function PresetSelector({
             </div>
 
             <fieldset disabled={disabled} className="space-y-1.5">
-              <legend className="text-xs text-[var(--ink-secondary)]">
+              <legend className="text-xs text-(--ink-secondary)">
                 {t.advancedDenoise}
               </legend>
-              <div className="segment-track grid-cols-3 rounded-lg bg-[var(--surface-panel)] p-1">
+              <div className="segment-track grid-cols-3 rounded-lg bg-(--surface-panel) p-1">
                 <span
                   aria-hidden="true"
                   className="segment-indicator"
@@ -376,7 +376,7 @@ export function PresetSelector({
                 {DENOISE_LEVELS.map((level) => (
                   <label
                     key={level}
-                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-[var(--ink-secondary)]"
+                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-(--ink-secondary)"
                   >
                     <input
                       type="radio"
@@ -395,16 +395,16 @@ export function PresetSelector({
             </fieldset>
           </div>
 
-          <div className="space-y-3 border-t border-[var(--border-hairline)] pt-3">
-            <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+          <div className="space-y-3 border-t border-(--border-hairline) pt-3">
+            <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-(--ink-muted)">
               {t.advancedGroupEncoder}
             </p>
 
             <fieldset disabled={disabled} className="space-y-1.5">
-              <legend className="text-xs text-[var(--ink-secondary)]">
+              <legend className="text-xs text-(--ink-secondary)">
                 {t.advancedFrameRate}
               </legend>
-              <div className="segment-track grid-cols-3 rounded-lg bg-[var(--surface-panel)] p-1">
+              <div className="segment-track grid-cols-3 rounded-lg bg-(--surface-panel) p-1">
                 <span
                   aria-hidden="true"
                   className="segment-indicator"
@@ -416,7 +416,7 @@ export function PresetSelector({
                 {FRAME_RATE_MODES.map((fpsMode) => (
                   <label
                     key={fpsMode}
-                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-[var(--ink-secondary)]"
+                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-(--ink-secondary)"
                   >
                     <input
                       type="radio"
@@ -435,10 +435,10 @@ export function PresetSelector({
             </fieldset>
 
             <fieldset disabled={disabled} className="space-y-1.5">
-              <legend className="text-xs text-[var(--ink-secondary)]">
+              <legend className="text-xs text-(--ink-secondary)">
                 {t.advancedEncoderSpeed}
               </legend>
-              <div className="segment-track grid-cols-3 rounded-lg bg-[var(--surface-panel)] p-1">
+              <div className="segment-track grid-cols-3 rounded-lg bg-(--surface-panel) p-1">
                 <span
                   aria-hidden="true"
                   className="segment-indicator"
@@ -450,7 +450,7 @@ export function PresetSelector({
                 {ENCODER_SPEEDS.map((speed) => (
                   <label
                     key={speed}
-                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-[var(--ink-secondary)]"
+                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-(--ink-secondary)"
                   >
                     <input
                       type="radio"
@@ -469,10 +469,10 @@ export function PresetSelector({
             </fieldset>
 
             <fieldset disabled={disabled} className="space-y-1.5">
-              <legend className="text-xs text-[var(--ink-secondary)]">
+              <legend className="text-xs text-(--ink-secondary)">
                 {t.advancedPasses}
               </legend>
-              <div className="segment-track grid-cols-2 rounded-lg bg-[var(--surface-panel)] p-1">
+              <div className="segment-track grid-cols-2 rounded-lg bg-(--surface-panel) p-1">
                 <span
                   aria-hidden="true"
                   className="segment-indicator"
@@ -484,7 +484,7 @@ export function PresetSelector({
                 {([1, 2] as const).map((passes) => (
                   <label
                     key={passes}
-                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-[var(--ink-secondary)]"
+                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-(--ink-secondary)"
                   >
                     <input
                       type="radio"
@@ -503,10 +503,10 @@ export function PresetSelector({
             </fieldset>
 
             <fieldset disabled={disabled} className="space-y-1.5">
-              <legend className="text-xs text-[var(--ink-secondary)]">
+              <legend className="text-xs text-(--ink-secondary)">
                 {t.advancedTargetSize}
               </legend>
-              <div className="segment-track grid-cols-3 rounded-lg bg-[var(--surface-panel)] p-1">
+              <div className="segment-track grid-cols-3 rounded-lg bg-(--surface-panel) p-1">
                 <span
                   aria-hidden="true"
                   className="segment-indicator"
@@ -518,7 +518,7 @@ export function PresetSelector({
                 {TARGET_SIZE_OPTIONS.map((sizeMb) => (
                   <label
                     key={sizeMb}
-                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-[var(--ink-secondary)]"
+                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-(--ink-secondary)"
                   >
                     <input
                       type="radio"
@@ -537,10 +537,10 @@ export function PresetSelector({
             </fieldset>
 
             <fieldset disabled={disabled} className="space-y-1.5">
-              <legend className="text-xs text-[var(--ink-secondary)]">
+              <legend className="text-xs text-(--ink-secondary)">
                 {t.advancedAudioBitrate}
               </legend>
-              <div className="segment-track grid-cols-3 rounded-lg bg-[var(--surface-panel)] p-1">
+              <div className="segment-track grid-cols-3 rounded-lg bg-(--surface-panel) p-1">
                 <span
                   aria-hidden="true"
                   className="segment-indicator"
@@ -552,7 +552,7 @@ export function PresetSelector({
                 {AUDIO_BITRATE_OPTIONS.map((kbps) => (
                   <label
                     key={kbps}
-                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-[var(--ink-secondary)]"
+                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-(--ink-secondary)"
                   >
                     <input
                       type="radio"
@@ -571,10 +571,10 @@ export function PresetSelector({
             </fieldset>
 
             <fieldset disabled={disabled} className="space-y-1.5">
-              <legend className="text-xs text-[var(--ink-secondary)]">
+              <legend className="text-xs text-(--ink-secondary)">
                 {t.advancedMaxRes}
               </legend>
-              <div className="segment-track grid-cols-2 rounded-lg bg-[var(--surface-panel)] p-1">
+              <div className="segment-track grid-cols-2 rounded-lg bg-(--surface-panel) p-1">
                 <span
                   aria-hidden="true"
                   className="segment-indicator"
@@ -586,7 +586,7 @@ export function PresetSelector({
                 {([720, 1080] as const).map((res) => (
                   <label
                     key={res}
-                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-[var(--ink-secondary)]"
+                    className="segment-option flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-[0.72rem] font-medium text-(--ink-secondary)"
                   >
                     <input
                       type="radio"
@@ -610,7 +610,7 @@ export function PresetSelector({
               type="button"
               disabled={disabled}
               onClick={onAdvancedReset}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:underline underline-offset-4 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-(--accent) hover:underline underline-offset-4 disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.advancedReset}</span>

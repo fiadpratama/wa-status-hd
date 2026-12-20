@@ -68,33 +68,33 @@ export function DropZone({
           }}
           className={`drop-surface workbench-panel group flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-6 text-center transition-colors ${
             dragging
-              ? "border-[var(--accent)] bg-[var(--accent-wash)]"
-              : "border-[var(--border-strong)] bg-[var(--surface-panel)] hover:border-[var(--accent-border)] hover:bg-[var(--surface-recessed)]"
+              ? "border-(--accent) bg-(--accent-wash)"
+              : "border-(--border-strong) bg-(--surface-panel) hover:border-(--accent-border) hover:bg-(--surface-recessed)"
           } ${disabled ? "pointer-events-none opacity-60" : ""}`}
         >
           <Upload
-            className="mb-2.5 h-5 w-5 text-[var(--accent)] transition-transform group-hover:-translate-y-0.5"
+            className="mb-2.5 h-5 w-5 text-(--accent) transition-transform group-hover:-translate-y-0.5"
             aria-hidden="true"
           />
-          <span className="text-sm font-semibold text-[var(--ink-primary)]">
+          <span className="text-sm font-semibold text-(--ink-primary)">
             {t.dropTitle}
           </span>
-          <span className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+          <span className="mt-0.5 text-xs text-(--ink-secondary)">
             {t.dropSubtitle}
           </span>
-          <span className="mt-3.5 inline-flex items-center rounded-full bg-[var(--ink-primary)] px-4 py-1.5 text-xs font-medium text-[var(--surface-canvas)]">
+          <span className="mt-3.5 inline-flex items-center rounded-full bg-(--ink-primary) px-4 py-1.5 text-xs font-medium text-(--surface-canvas)">
             {t.dropAction}
           </span>
         </label>
       ) : (
-        <div className="workbench-panel space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-panel)] p-4">
+        <div className="workbench-panel space-y-3 rounded-2xl border border-(--border-hairline) bg-(--surface-panel) p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">
               <Film
-                className="h-4 w-4 shrink-0 text-[var(--accent)]"
+                className="h-4 w-4 shrink-0 text-(--accent)"
                 aria-hidden="true"
               />
-              <span className="truncate text-sm font-semibold text-[var(--ink-primary)]">
+              <span className="truncate text-sm font-semibold text-(--ink-primary)">
                 {metadata.name}
               </span>
             </div>
@@ -102,7 +102,7 @@ export function DropZone({
               type="button"
               disabled={disabled}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-card)] px-3 py-1 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)] disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-(--border-hairline) bg-(--surface-card) px-3 py-1 text-xs font-medium text-(--ink-primary) hover:border-(--border-strong) disabled:opacity-50"
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
               <span>{t.changeVideo}</span>
@@ -122,35 +122,35 @@ export function DropZone({
           ) : null}
 
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div className="rounded-lg bg-[var(--surface-recessed)] px-2.5 py-2">
-              <dt className="text-[0.68rem] text-[var(--ink-secondary)]">
+            <div className="rounded-lg bg-(--surface-recessed) px-2.5 py-2">
+              <dt className="text-[0.68rem] text-(--ink-secondary)">
                 {t.resolution}
               </dt>
-              <dd className="font-mono-tech mt-0.5 text-xs font-semibold text-[var(--ink-primary)]">
+              <dd className="font-mono-tech mt-0.5 text-xs font-semibold text-(--ink-primary)">
                 {metadata.width}×{metadata.height}
               </dd>
             </div>
-            <div className="rounded-lg bg-[var(--surface-recessed)] px-2.5 py-2">
-              <dt className="text-[0.68rem] text-[var(--ink-secondary)]">
+            <div className="rounded-lg bg-(--surface-recessed) px-2.5 py-2">
+              <dt className="text-[0.68rem] text-(--ink-secondary)">
                 {t.duration}
               </dt>
-              <dd className="font-mono-tech mt-0.5 text-xs font-semibold text-[var(--ink-primary)]">
+              <dd className="font-mono-tech mt-0.5 text-xs font-semibold text-(--ink-primary)">
                 {formatDuration(metadata.duration)}
               </dd>
             </div>
-            <div className="rounded-lg bg-[var(--surface-recessed)] px-2.5 py-2">
-              <dt className="text-[0.68rem] text-[var(--ink-secondary)]">
+            <div className="rounded-lg bg-(--surface-recessed) px-2.5 py-2">
+              <dt className="text-[0.68rem] text-(--ink-secondary)">
                 {t.fileSize}
               </dt>
-              <dd className="font-mono-tech mt-0.5 text-xs font-semibold text-[var(--ink-primary)]">
+              <dd className="font-mono-tech mt-0.5 text-xs font-semibold text-(--ink-primary)">
                 {formatBytes(metadata.sizeBytes)}
               </dd>
             </div>
-            <div className="rounded-lg bg-[var(--surface-recessed)] px-2.5 py-2">
-              <dt className="text-[0.68rem] text-[var(--ink-secondary)]">
+            <div className="rounded-lg bg-(--surface-recessed) px-2.5 py-2">
+              <dt className="text-[0.68rem] text-(--ink-secondary)">
                 {t.estimatedClips}
               </dt>
-              <dd className="font-mono-tech mt-0.5 text-xs font-semibold text-[var(--ink-primary)]">
+              <dd className="font-mono-tech mt-0.5 text-xs font-semibold text-(--ink-primary)">
                 {estimatedClipCount} {t.clipsUnit}
               </dd>
             </div>

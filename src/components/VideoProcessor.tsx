@@ -272,9 +272,9 @@ export function VideoProcessor({
       <header className="flex items-center justify-between gap-4 py-5 sm:py-6">
         <div className="flex items-center gap-2.5">
           <BrandMark size={28} />
-          <span className="flex items-baseline gap-1 text-xl leading-none tracking-tight text-[var(--ink-primary)]">
+          <span className="flex items-baseline gap-1 text-xl leading-none tracking-tight text-(--ink-primary)">
             <span className="font-display font-medium">Status</span>
-            <span className="font-sans text-[0.76em] font-bold tracking-wide text-[var(--accent)]">
+            <span className="font-sans text-[0.76em] font-bold tracking-wide text-(--accent)">
               HD
             </span>
           </span>
@@ -283,7 +283,7 @@ export function VideoProcessor({
         <div
           role="group"
           aria-label="Language"
-          className="relative grid grid-cols-2 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-panel)] p-0.5"
+          className="relative grid grid-cols-2 rounded-full border border-(--border-hairline) bg-(--surface-panel) p-0.5"
         >
           <span
             aria-hidden="true"
@@ -303,8 +303,8 @@ export function VideoProcessor({
                 onClick={() => handleLocaleChange(code)}
                 className={`relative z-10 rounded-full px-3 py-1 text-xs font-semibold uppercase ${
                   active
-                    ? "text-[var(--surface-canvas)]"
-                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    ? "text-(--surface-canvas)"
+                    : "text-(--ink-secondary) hover:text-(--ink-primary)"
                 }`}
               >
                 {code}
@@ -315,10 +315,10 @@ export function VideoProcessor({
       </header>
 
       <section className="reveal-up pt-2 pb-6 sm:pt-4 sm:pb-8">
-        <h1 className="font-display max-w-2xl text-[clamp(1.45rem,1.1rem+1.25vw,2.15rem)] leading-[1.18] font-normal tracking-tight text-[var(--ink-primary)]">
+        <h1 className="font-display max-w-2xl text-[clamp(1.45rem,1.1rem+1.25vw,2.15rem)] leading-[1.18] font-normal tracking-tight text-(--ink-primary)">
           {t.heroTitle}
         </h1>
-        <p className="mt-2 max-w-xl text-[0.875rem] leading-relaxed text-[var(--ink-secondary)] sm:text-[0.9375rem]">
+        <p className="mt-2 max-w-xl text-[0.875rem] leading-relaxed text-(--ink-secondary) sm:text-[0.9375rem]">
           {t.tagline}
         </p>
       </section>
@@ -351,9 +351,9 @@ export function VideoProcessor({
 
           <div className="space-y-2.5">
             {showLargeHint && !processing ? (
-              <p className="reveal-soft flex items-start gap-1.5 px-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+              <p className="reveal-soft flex items-start gap-1.5 px-0.5 text-xs leading-relaxed text-(--ink-secondary)">
                 <Info
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--accent)"
                   aria-hidden="true"
                 />
                 <span>{t.warningLargeVideo}</span>
@@ -375,7 +375,7 @@ export function VideoProcessor({
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-panel)] px-4 py-2.5 text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-(--border-hairline) bg-(--surface-panel) px-4 py-2.5 text-sm font-medium text-(--ink-primary) hover:border-(--border-strong)"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                   <span>{t.cancelButton}</span>
@@ -384,16 +384,16 @@ export function VideoProcessor({
             </div>
 
             {processing && progress ? (
-              <div className="workbench-panel reveal-soft space-y-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-panel)] p-3.5">
+              <div className="workbench-panel reveal-soft space-y-2 rounded-2xl border border-(--border-hairline) bg-(--surface-panel) p-3.5">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span
                     role="status"
                     aria-live="polite"
-                    className="font-medium text-[var(--ink-primary)]"
+                    className="font-medium text-(--ink-primary)"
                   >
                     {progressLabel}
                   </span>
-                  <span className="font-mono-tech shrink-0 text-[0.7rem] text-[var(--ink-secondary)]">
+                  <span className="font-mono-tech shrink-0 text-[0.7rem] text-(--ink-secondary)">
                     {progress.engineMode === "multi-thread"
                       ? t.engineMultiThread
                       : t.engineSingleThread}
@@ -419,7 +419,7 @@ export function VideoProcessor({
             {errorMessage ? (
               <div
                 role="alert"
-                className="reveal-soft flex items-start gap-2 rounded-xl border border-[var(--danger)] bg-[var(--danger-soft)] p-3 text-xs text-[var(--danger)]"
+                className="reveal-soft flex items-start gap-2 rounded-xl border border-(--danger) bg-(--danger-soft) p-3 text-xs text-(--danger)"
               >
                 <AlertCircle
                   className="mt-0.5 h-4 w-4 shrink-0"
@@ -429,9 +429,9 @@ export function VideoProcessor({
               </div>
             ) : null}
 
-            <p className="flex items-start gap-2 px-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+            <p className="flex items-start gap-2 px-0.5 text-xs leading-relaxed text-(--ink-secondary)">
               <ShieldCheck
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]"
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--accent)"
                 aria-hidden="true"
               />
               <span>{t.privacyLine}</span>
@@ -449,25 +449,25 @@ export function VideoProcessor({
         />
       </main>
 
-      <footer className="mt-16 border-t border-[var(--border-hairline)] py-10">
+      <footer className="mt-16 border-t border-(--border-hairline) py-10">
         <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-stretch">
           <div className="flex max-w-sm flex-col justify-between gap-4">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <BrandMark size={22} />
-                <span className="flex items-baseline gap-1 text-base leading-none tracking-tight text-[var(--ink-primary)]">
+                <span className="flex items-baseline gap-1 text-base leading-none tracking-tight text-(--ink-primary)">
                   <span className="font-display font-medium">Status</span>
-                  <span className="font-sans text-[0.76em] font-bold tracking-wide text-[var(--accent)]">
+                  <span className="font-sans text-[0.76em] font-bold tracking-wide text-(--accent)">
                     HD
                   </span>
                 </span>
               </div>
-              <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
+              <p className="text-xs leading-relaxed text-(--ink-secondary)">
                 {t.footerSummary}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--ink-muted)]">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-(--ink-muted)">
               <span>© 2026 Status HD</span>
               <span aria-hidden="true">·</span>
               <span>{t.footerLicense}</span>
@@ -478,16 +478,16 @@ export function VideoProcessor({
 
           <div className="flex flex-wrap gap-12 sm:gap-16">
             <div className="space-y-2.5">
-              <h2 className="text-xs font-semibold text-[var(--ink-primary)]">
+              <h2 className="text-xs font-semibold text-(--ink-primary)">
                 {t.footerColProject}
               </h2>
-              <ul className="space-y-1.5 text-xs text-[var(--ink-secondary)]">
+              <ul className="space-y-1.5 text-xs text-(--ink-secondary)">
                 <li>
                   <a
                     href={GITHUB_REPO_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[var(--ink-primary)] hover:underline underline-offset-4"
+                    className="hover:text-(--ink-primary) hover:underline underline-offset-4"
                   >
                     {t.footerRepo}
                   </a>
@@ -497,7 +497,7 @@ export function VideoProcessor({
                     href={`${GITHUB_REPO_URL}/blob/main/SECURITY.md`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[var(--ink-primary)] hover:underline underline-offset-4"
+                    className="hover:text-(--ink-primary) hover:underline underline-offset-4"
                   >
                     {t.footerSecurityLink}
                   </a>
@@ -507,7 +507,7 @@ export function VideoProcessor({
                     href={`${GITHUB_REPO_URL}/issues`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-[var(--ink-primary)] hover:underline underline-offset-4"
+                    className="hover:text-(--ink-primary) hover:underline underline-offset-4"
                   >
                     {t.footerIssues}
                   </a>
@@ -516,17 +516,17 @@ export function VideoProcessor({
             </div>
 
             <div className="space-y-2.5">
-              <h2 className="text-xs font-semibold text-[var(--ink-primary)]">
+              <h2 className="text-xs font-semibold text-(--ink-primary)">
                 {t.footerColConnect}
               </h2>
-              <ul className="space-y-1.5 text-xs text-[var(--ink-secondary)]">
+              <ul className="space-y-1.5 text-xs text-(--ink-secondary)">
                 <li>
                   <a
                     href={GITHUB_PROFILE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub @fiadpratama"
-                    className="inline-flex items-center gap-2 hover:text-[var(--ink-primary)] hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-2 hover:text-(--ink-primary) hover:underline underline-offset-4"
                   >
                     <GitHubIcon className="h-3.5 w-3.5" />
                     <span>@fiadpratama</span>
@@ -538,7 +538,7 @@ export function VideoProcessor({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Instagram @fiatpratama_"
-                    className="inline-flex items-center gap-2 hover:text-[var(--ink-primary)] hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-2 hover:text-(--ink-primary) hover:underline underline-offset-4"
                   >
                     <InstagramIcon className="h-3.5 w-3.5" />
                     <span>@fiatpratama_</span>
@@ -550,7 +550,7 @@ export function VideoProcessor({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="TikTok @fiadpratama"
-                    className="inline-flex items-center gap-2 hover:text-[var(--ink-primary)] hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-2 hover:text-(--ink-primary) hover:underline underline-offset-4"
                   >
                     <TikTokIcon className="h-3.5 w-3.5" />
                     <span>@fiadpratama</span>
