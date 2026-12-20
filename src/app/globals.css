@@ -144,10 +144,6 @@ p {
   }
 }
 
-.workbench-panel {
-  corner-shape: squircle;
-}
-
 .segment-track {
   position: relative;
   display: grid;
@@ -269,14 +265,14 @@ progress.hd-progress::-webkit-progress-value {
   background: var(--accent);
   border-radius: 9999px;
   transition: inline-size 260ms var(--ease-editorial);
-  animation: var(--progress-bar-animation, revert-rule);
+  animation: var(--progress-bar-animation, none);
 }
 
 progress.hd-progress::-moz-progress-bar {
   background: var(--accent);
   border-radius: 9999px;
   transition: inline-size 260ms var(--ease-editorial);
-  animation: var(--progress-bar-animation, revert-rule);
+  animation: var(--progress-bar-animation, none);
 }
 
 progress.hd-progress:indeterminate {

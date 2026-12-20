@@ -152,29 +152,29 @@ export function OutputList({
           : "720p HD";
 
     return (
-      <section className="workbench-panel flex min-h-72 flex-col items-center justify-center rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-panel)] p-5 text-center sm:min-h-[480px] sm:p-8 md:sticky md:top-8">
+      <section className="workbench-panel flex min-h-72 flex-col items-center justify-center rounded-2xl border border-(--border-hairline) bg-(--surface-panel) p-5 text-center sm:min-h-120 sm:p-8 md:sticky md:top-8">
         <div
-          className={`flex w-full flex-col justify-between rounded-[22px] border border-[var(--border-strong)] bg-[var(--surface-canvas)] p-4 transition-all duration-300 ${
+          className={`flex w-full flex-col justify-between rounded-[22px] border border-(--border-strong) bg-(--surface-canvas) p-4 transition-all duration-300 ${
             isLandscape
-              ? "aspect-video max-w-[380px]"
-              : "aspect-[9/16] max-w-[200px] sm:max-w-[235px]"
+              ? "aspect-video max-w-95"
+              : "aspect-9/16 max-w-50 sm:max-w-58.75"
           }`}
         >
           <div className="grid grid-cols-2 gap-1.5">
-            <span className="h-1 rounded-full bg-[var(--accent-soft-tone)]" />
-            <span className="h-1 rounded-full bg-[var(--border-hairline)]" />
+            <span className="h-1 rounded-full bg-(--accent-soft-tone)" />
+            <span className="h-1 rounded-full bg-(--border-hairline)" />
           </div>
 
           <div className="px-1 py-4">
-            <p className="font-display text-lg font-medium text-[var(--ink-primary)]">
+            <p className="font-display text-lg font-medium text-(--ink-primary)">
               {t.outputEmptyTitle}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+            <p className="mt-2 text-xs leading-relaxed text-(--ink-secondary)">
               {t.outputEmptySubtitle}
             </p>
           </div>
 
-          <div className="font-mono-tech flex items-center justify-between border-t border-[var(--border-hairline)] pt-2.5 text-[0.65rem] text-[var(--ink-muted)]">
+          <div className="font-mono-tech flex items-center justify-between border-t border-(--border-hairline) pt-2.5 text-[0.65rem] text-(--ink-muted)">
             <span>{ratioLabel}</span>
             <span>&lt;16 MB</span>
           </div>
@@ -184,12 +184,12 @@ export function OutputList({
   }
 
   return (
-    <section className="workbench-panel space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-panel)] p-4 md:sticky md:top-8">
+    <section className="workbench-panel space-y-4 rounded-2xl border border-(--border-hairline) bg-(--surface-panel) p-4 md:sticky md:top-8">
       <div className="flex items-center justify-between">
-        <h2 className="text-xs font-medium text-[var(--ink-secondary)]">
+        <h2 className="text-xs font-medium text-(--ink-secondary)">
           {t.outputHeading}
         </h2>
-        <span className="font-mono-tech text-xs text-[var(--ink-secondary)]">
+        <span className="font-mono-tech text-xs text-(--ink-secondary)">
           {segments.length} {t.clipsUnit}
         </span>
       </div>
@@ -198,7 +198,7 @@ export function OutputList({
         {segments.map((segment) => (
           <article
             key={segment.fileName}
-            className="reveal-soft overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)]"
+            className="reveal-soft overflow-hidden rounded-xl border border-(--border-hairline) bg-(--surface-card)"
           >
             <div className="bg-[#0e0d0c]">
               <video
@@ -212,10 +212,10 @@ export function OutputList({
 
             <div className="flex flex-wrap items-center justify-between gap-3 p-3.5">
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[var(--ink-primary)]">
+                <p className="text-xs font-semibold text-(--ink-primary)">
                   {t.partLabel(segment.index, segment.total)}
                 </p>
-                <p className="font-mono-tech mt-0.5 text-[0.7rem] text-[var(--ink-secondary)]">
+                <p className="font-mono-tech mt-0.5 text-[0.7rem] text-(--ink-secondary)">
                   {formatBytes(segment.sizeBytes)} ·{" "}
                   {formatDuration(segment.durationSec)} ·{" "}
                   {segment.videoBitrateKbps} kbps
@@ -227,7 +227,7 @@ export function OutputList({
                   <button
                     type="button"
                     onClick={() => handleShare(segment)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--surface-panel)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-(--border-hairline) bg-(--surface-panel) px-3.5 py-1.5 text-xs font-medium text-(--ink-primary) hover:border-(--border-strong)"
                   >
                     <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{t.shareButton}</span>
@@ -237,7 +237,7 @@ export function OutputList({
                 <button
                   type="button"
                   onClick={() => handleDownload(segment)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ink-primary)] px-4 py-1.5 text-xs font-medium text-[var(--surface-canvas)] hover:opacity-90"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-(--ink-primary) px-4 py-1.5 text-xs font-medium text-(--surface-canvas) hover:opacity-90"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{t.downloadButton}</span>
@@ -248,18 +248,18 @@ export function OutputList({
         ))}
       </div>
 
-      <div className="rounded-xl bg-[var(--surface-recessed)] p-4">
+      <div className="rounded-xl bg-(--surface-recessed) p-4">
         <div className="flex items-start gap-2.5">
           <MessageCircle
-            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-(--accent)"
             aria-hidden="true"
           />
           <div className="min-w-0 flex-1 space-y-3">
             <div>
-              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+              <h3 className="text-sm font-semibold text-(--ink-primary)">
                 {t.whatsappHeading}
               </h3>
-              <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-0.5 text-xs leading-relaxed text-(--ink-secondary)">
                 {whatsappEnabled
                   ? t.whatsappDescription
                   : t.whatsappUnavailableNote}
@@ -292,7 +292,7 @@ export function OutputList({
                 {uploadError ? (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 rounded-lg border border-[var(--danger)] bg-[var(--danger-soft)] p-2.5 text-xs text-[var(--danger)]"
+                    className="flex items-start gap-2 rounded-lg border border-(--danger) bg-(--danger-soft) p-2.5 text-xs text-(--danger)"
                   >
                     <AlertCircle
                       className="mt-0.5 h-4 w-4 shrink-0"
@@ -305,19 +305,19 @@ export function OutputList({
             ) : null}
 
             {delivery ? (
-              <div className="reveal-soft space-y-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-3.5">
+              <div className="reveal-soft space-y-3 rounded-xl border border-(--border-hairline) bg-(--surface-card) p-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[var(--ink-primary)]">
+                  <span className="text-xs font-semibold text-(--ink-primary)">
                     {t.whatsappReadyTitle}
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <code className="font-mono-tech rounded-md border border-[var(--accent-border)] bg-[var(--accent-wash)] px-2.5 py-1 text-xs font-semibold text-[var(--ink-primary)]">
+                    <code className="font-mono-tech rounded-md border border-(--accent-border) bg-(--accent-wash) px-2.5 py-1 text-xs font-semibold text-(--ink-primary)">
                       {delivery.code}
                     </code>
                     <button
                       type="button"
                       onClick={() => handleCopyCode(delivery.code)}
-                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-hairline)] bg-[var(--surface-panel)] px-2.5 py-1 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--border-strong)]"
+                      className="inline-flex items-center gap-1 rounded-md border border-(--border-hairline) bg-(--surface-panel) px-2.5 py-1 text-xs font-medium text-(--ink-primary) hover:border-(--border-strong)"
                     >
                       {copied ? (
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -329,7 +329,7 @@ export function OutputList({
                   </div>
                 </div>
 
-                <ol className="list-decimal space-y-1 pl-4 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                <ol className="list-decimal space-y-1 pl-4 text-xs leading-relaxed text-(--ink-secondary)">
                   {t.whatsappReadySteps.map((step) => (
                     <li key={step}>{step}</li>
                   ))}
@@ -345,7 +345,7 @@ export function OutputList({
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
 
-                <p className="text-[0.7rem] text-[var(--ink-muted)]">
+                <p className="text-[0.7rem] text-(--ink-muted)">
                   {t.expiresNote}
                 </p>
               </div>
